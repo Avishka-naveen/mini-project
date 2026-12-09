@@ -180,7 +180,7 @@ function AdminManageServices() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
           <div className="flex gap-2 items-center">
-            <p className="text-3xl text-blue-600 dark:text-purple-500"><FaClipboardList /></p>
+            <p className="text-3xl"><FaClipboardList /></p>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">
               Manage Services
             </h1>

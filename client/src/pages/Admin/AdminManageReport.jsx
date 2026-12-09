@@ -120,7 +120,7 @@ function AdminManageReport() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <div>
                     <div className="flex items-center gap-2">
-                        <p className="text-3xl text-red-600 dark:text-red-400"><FaFlag /></p>
+                        <p className="text-3xl "><FaFlag /></p>
                         <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">
                             Manage Reports
                         </h1>
