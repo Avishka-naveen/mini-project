@@ -31,6 +31,8 @@ function AdminManageServices() {
     }
   };
 
+
+
   useEffect(() => { fetchServices(); }, []);
 
   const getComment = async (serviceId) => {
@@ -145,25 +147,23 @@ function AdminManageServices() {
       </div>
 
       <div className="p-3 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/30">
-        <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-            <FaComment className="text-blue-500" /> Feedback
-          </span>
-          <div className="flex items-center gap-1">
+        <div >
+          
+          <div className="flex items-center justify-between gap-1">
             <button
               onClick={() => {
                 setViewDetailsModel(true);
                 setSelectedService(service);
                 getComment(service._id);
               }}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-blue-600 dark:text-blue-400
-                         hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg text-xs transition-colors"
+              className="flex items-center border gap-1 px-2.5 py-1.5 text-blue-600 dark:text-blue-400
+                         hover:bg-blue-100 dark:hover:bg-blue-900/20 rounded-lg text-xs transition-colors"
             >
               <FaEye /> View
             </button>
             <button
               onClick={() => setSelectedService(service)}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-red-600 dark:text-red-400
+              className="flex items-center gap-1 border px-2.5 py-1.5 text-red-600 dark:text-red-400
                          hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-xs transition-colors"
             >
               <FaTrash /> Delete
@@ -281,7 +281,7 @@ function AdminManageServices() {
               {Object.entries(groupedServices).map(([workerName, items]) => {
                 const isCollapsed = collapsed[workerName];
                 const firstService = items[0];
-                const workerRole = firstService?.workerId?.customerId?.role;
+                const workerCode = firstService?.workerId?.workerCode;
 
                 return (
                   <section key={workerName}>
@@ -310,14 +310,14 @@ function AdminManageServices() {
                               {workerName}
                             </h2>
 
-                            {workerRole && (
+                       
                               <span
                                 className="text-[10px] px-1.5 py-0.5 rounded-full uppercase
-                                     bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
+                                     bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-300"
                               >
-                                {workerRole}
+                                {workerCode}
                               </span>
-                            )}
+                       
                           </div>
 
                           <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -420,7 +420,7 @@ function AdminManageServices() {
 
               <div className="mt-6">
                 <h3 className="font-semibold text-gray-800 dark:text-white mb-3 flex items-center gap-2">
-                  💬 Comments
+                   Comments
                   <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs px-2 py-0.5 rounded-full">
                     {comments.length}
                   </span>
@@ -449,7 +449,7 @@ function AdminManageServices() {
                   </div>
                 ) : (
                   <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-4">
-                    💬 No comments yet
+                     No comments yet
                   </p>
                 )}
               </div>

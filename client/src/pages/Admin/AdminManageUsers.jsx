@@ -163,7 +163,7 @@ function AdminManageUsers() {
 
                           <div
                             onClick={() => { setdetailsVisible(true); setSelectedUser(user); }}
-                            className={`cursor-pointer flex items-center justify-center text-white h-8 w-8 rounded-full ${user.role === 'worker' ? "bg-green-500 dark:bg-green-600" : "bg-blue-500 dark:bg-purple-500"} ${user.role === 'admin' ? 'bg-red-500 dark:bg-red-600' : ''}`}
+                            className={`cursor-pointer flex items-center justify-center text-white h-8 w-8 rounded-full ${user.role === 'worker' ? "bg-green-500 dark:bg-green-600" : "bg-blue-500 dark:bg-purple-500"}`}
                           >
                             <p>{user.customerName ? user.customerName[0] : ''}</p>
                           </div>
