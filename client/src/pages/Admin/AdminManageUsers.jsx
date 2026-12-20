@@ -73,6 +73,26 @@ function AdminManageUsers() {
   };
 
   return (
+    <div className="p-4 sm:p-6 dark:text-white">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div>
+          <div className='flex justify-center gap-2'>
+            <p className='text-4xl'> <FaUsers /></p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">
+              Manage Users
+            </h1>
+          </div>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            View and manage all registered users
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-gray-500 dark:text-gray-400">
+            Total: <span className="font-semibold text-gray-800 dark:text-white">{usersData.length}</span>
+          </span>
+        </div>
+      </div>
     
 
       {/* Search and Filter Bar */}
