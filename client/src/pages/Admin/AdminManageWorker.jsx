@@ -1,8 +1,11 @@
 import React, { useContext, useEffect, useState, useMemo } from 'react';
 import {
   FaUserCircle, FaIdCard, FaTrash, FaInfoCircle, FaExclamationTriangle,
-  FaMapMarkerAlt, FaTimes, FaSearch, FaEnvelope, FaPhone, FaFilter
+  FaMapMarkerAlt, FaTimes, FaSearch, FaEnvelope, FaPhone, FaFilter, FaPaperclip, FaSmile
 } from 'react-icons/fa';
+import { RiSendPlane2Fill, RiMessage2Fill } from 'react-icons/ri';
+
+
 import { MdOutlineWork } from "react-icons/md";
 import { AppContext } from '../../Context/Appcontext';
 import axios from 'axios';
@@ -12,12 +15,14 @@ import { toast } from 'react-toastify';
 function AdminManageWorker() {
   const [workers, setWorkers] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterWorkerCode, setFilterWorkerCode] = useState('all'); // 👈 new
+  const [filterWorkerCode, setFilterWorkerCode] = useState('all');
   const [detailsVisible, setDetailsvisiable] = useState(false);
   const [selectedWorker, setSelectedWorker] = useState(null);
   const [deleteModelVisible, setdeleteModelVisible] = useState(false);
   const { backendUrl } = useContext(AppContext);
   const [loading, setLoading] = useState(true);
+  const [chatModelVisibale, setChatModelVisible] = useState(null);
+  const [inputtext, SetInputText] = useState("");
 
   // ---------- Fetch ----------
   const fetchworkers = async () => {
@@ -94,6 +99,22 @@ function AdminManageWorker() {
     }
   };
 
+  const handleSendMessage = async (workerId) => {
+    // console.log(workerId)
+    // console.log(inputtext)
+    try {
+      const response = await axios.post(backendUrl + '/api/admin/sendMsgToWorker', { workerId: workerId, message: inputtext });
+      if (response.data.success) {
+        toast.success(response.data.message);
+        setChatModelVisible(null);
+        SetInputText("");
+      }
+    } catch (error) {
+      console.log(error);
+
+    }
+
+  }
   return (
     <div className="p-4 sm:p-6 dark:text-white">
       {/* Header */}
@@ -167,7 +188,7 @@ function AdminManageWorker() {
                 <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-full"></div>
                 <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-5/6"></div>
                 <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-4/6"></div>
-              </div>  
+              </div>
             </div>
           ) : (<table className="w-full text-sm">
             <thead>
@@ -182,79 +203,189 @@ function AdminManageWorker() {
             <tbody>
               {filteredWorkers.length > 0 ? (
                 filteredWorkers.map((worker, index) => (
-                  <tr
-                    key={worker._id || index}
-                    className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-200"
-                  >
-                    <td className="px-4 py-3 text-gray-800 dark:text-gray-200 font-medium">
-                      {String(index + 1).padStart(2, '0')}
-                    </td>
+                  <>
+                    <tr
+                      key={worker._id || index}
+                      className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-200"
+                    >
+                      <td className="px-4 py-3 text-gray-800 dark:text-gray-200 font-medium">
+                        {String(index + 1).padStart(2, '0')}
+                      </td>
 
-                    <td className="px-4 py-3">
-                      <div
-                        onClick={() => { setDetailsvisiable(true); setSelectedWorker(worker); }}
-                        className="flex cursor-pointer items-center gap-3"
-                      >
-                        {worker.profile ? (
-                          <img
-                            src={worker.profile}
-                            alt={worker.customerId?.customerName || 'worker'}
-                            className="w-12 h-12 rounded-full object-cover border-2 border-blue-500 dark:border-purple-600"
-                          />
-                        ) : (
-                          <FaUserCircle className="text-3xl text-gray-400 dark:text-gray-500" />
-                        )}
-                        <div>
-                          <p className="font-medium text-gray-800 dark:text-white">
-                            {worker.customerId?.customerName || 'Unknown'}
-                          </p>
-                          <span className="text-sm text-blue-600 dark:text-purple-400 font-mono">
-                            {worker.workerCode}
-                          </span>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
-                            {worker.customerId?.customerEmail}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-
-
-                    <td className="px-4 py-3 hidden sm:table-cell">
-                      <span className="inline-block px-2.5 py-1 rounded-md text-xs font-mono font-semibold
-                                       bg-blue-100 dark:bg-purple-900/40 text-blue-700 dark:text-purple-300
-                                       border border-blue-200 dark:border-purple-700/30">
-                        {worker.workerCode || '—'}
-                      </span>
-                    </td>
-
-                    <td className="px-4 py-3 hidden sm:table-cell text-gray-700 dark:text-gray-300 text-xs">
-                      {worker.createdAt ? new Date(worker.createdAt).toLocaleDateString() : 'N/A'}
-                    </td>
-
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          onClick={() => { setSelectedWorker(worker); setdeleteModelVisible(true); }}
-                          className="p-2 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300
-                                     hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                          title="Delete Worker"
+                      <td className="px-4 py-3">
+                        <div
+                          onClick={() => { setDetailsvisiable(true); setSelectedWorker(worker); }}
+                          className="flex cursor-pointer items-center gap-3"
                         >
-                          <FaTrash />
-                        </button>
-                        <div className="flex items-center justify-center text-2xl">
-                          {worker.isActive ? (
-                            <button onClick={() => handleEnable(worker._id)} className="text-green-500 cursor-pointer" title="Disable">
-                              <BiSolidToggleRight />
-                            </button>
+                          {worker.profile ? (
+                            <img
+                              src={worker.profile}
+                              alt={worker.customerId?.customerName || 'worker'}
+                              className="w-12 h-12 rounded-full object-cover border-2 border-blue-500 dark:border-purple-600"
+                            />
                           ) : (
-                            <button onClick={() => handledisable(worker._id)} className="text-blue-500 cursor-pointer dark:text-purple-600" title="Enable">
-                              <BiSolidToggleLeft />
-                            </button>
+                            <FaUserCircle className="text-3xl text-gray-400 dark:text-gray-500" />
                           )}
+                          <div>
+                            <p className="font-medium text-gray-800 dark:text-white">
+                              {worker.customerId?.customerName || 'Unknown'}
+                            </p>
+                            <span className="text-sm text-blue-600 dark:text-purple-400 font-mono">
+                              {worker.workerCode}
+                            </span>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                              {worker.customerId?.customerEmail}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                  </tr>
+                      </td>
+
+
+                      <td className="px-4 py-3 hidden sm:table-cell">
+                        <div className="flex items-center gap-2">
+                          {/* Worker Code Pill */}
+                          <span
+                            onClick={() => {
+                              navigator.clipboard.writeText(worker.workerCode || '');
+                              toast.success('Worker code copied!');
+                            }}
+                            title="Click to copy worker code"
+                            className="group/code relative inline-flex items-center gap-1.5
+                 px-2.5 py-1 rounded-lg
+                 text-xs font-mono font-semibold tracking-wide
+                 bg-blue-50 dark:bg-purple-900/30
+                 text-blue-700 dark:text-purple-300
+                 border border-blue-200 dark:border-purple-700/40
+                 cursor-pointer
+                 transition-all duration-200
+                 hover:bg-blue-100 dark:hover:bg-purple-900/50
+                 hover:border-blue-300 dark:hover:border-purple-600
+                 hover:shadow-sm hover:shadow-blue-500/20
+                 active:scale-95"
+                          >
+
+                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-purple-400
+                       group-hover/code:animate-pulse" />
+                            {worker.workerCode || '—'}
+                          </span>
+
+                          {/* Message Button */}
+                          <button
+                            onClick={() => {
+                              setChatModelVisible(chatModelVisibale === worker._id ? null : worker._id)
+                              SetInputText("")
+                            }}
+                            aria-label="Message worker"
+                            title="Send message"
+                            className="group/msg relative inline-flex items-center justify-center
+                 w-8 h-8 rounded-lg
+                 bg-blue-100 dark:bg-purple-900/30
+                 text-blue-600 dark:text-purple-400
+                 border border-blue-200 dark:border-purple-700/40
+                 transition-all duration-300
+                 hover:bg-blue-600 hover:text-white
+                 dark:hover:bg-purple-600 dark:hover:text-white
+                 hover:shadow-md hover:shadow-blue-500/40
+                 hover:scale-110 active:scale-95
+               "
+                          >
+                            <RiMessage2Fill className="w-4 h-4 transition-transform duration-300 group-hover/msg:rotate-6" />
+
+
+                          </button>
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-3 hidden sm:table-cell text-gray-700 dark:text-gray-300 text-xs">
+                        {worker.createdAt ? new Date(worker.createdAt).toLocaleDateString() : 'N/A'}
+                      </td>
+
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-center gap-2">
+                          <button
+                            onClick={() => { setSelectedWorker(worker); setdeleteModelVisible(true); }}
+                            className="p-2 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300
+                                     hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                            title="Delete Worker"
+                          >
+                            <FaTrash />
+                          </button>
+                          <div className="flex items-center justify-center text-2xl">
+                            {worker.isActive ? (
+                              <button onClick={() => handleEnable(worker._id)} className="text-green-500 cursor-pointer" title="Disable">
+                                <BiSolidToggleRight />
+                              </button>
+                            ) : (
+                              <button onClick={() => handledisable(worker._id)} className="text-blue-500 cursor-pointer dark:text-purple-600" title="Enable">
+                                <BiSolidToggleLeft />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                      </td>
+
+                    </tr>
+                    {
+                      chatModelVisibale === worker._id && (
+                        <tr key={index}>
+                          <td colSpan={5} className="p-3 bg-gradient-to-r from-gray-50 to-gray-100
+                              dark:from-gray-800/60 dark:to-gray-800/30">
+                            <div className="flex items-center gap-2 p-2 rounded-2xl
+                    bg-white dark:bg-gray-800
+                    border border-gray-200 dark:border-gray-700
+                    shadow-md shadow-gray-200/40 dark:shadow-black/20">
+
+                              <input
+                                type="text"
+                                value={inputtext}
+                                onChange={(e) => SetInputText(e.target.value)}
+                                placeholder="Type a message..."
+                                className="flex-1 bg-transparent px-2 py-2 text-sm
+    text-gray-800 dark:text-white
+    placeholder-gray-400 dark:placeholder-gray-500
+    outline-none"
+                              />
+
+                              <button onClick={() => { handleSendMessage(worker._id) }}
+                                type="button"
+                                aria-label="Send"
+                                className="inline-flex items-center justify-center gap-1.5 px-3 h-8 rounded-lg
+                   bg-gradient-to-r from-blue-600 to-blue-700
+                   dark:from-purple-600 dark:to-purple-700
+                   text-white text-xs font-semibold
+                   shadow-sm hover:shadow-md hover:shadow-blue-500/30
+                   transition-all duration-300
+                   hover:-translate-y-0.5 active:translate-y-0 active:scale-95"
+                              >
+                                <RiSendPlane2Fill className="w-3.5 h-3.5" />
+                                <span className="hidden sm:inline">Send</span>
+                              </button>
+
+                              {/*  Close  btn*/}
+                              <button
+                                onClick={() => {
+                                  setChatModelVisible(null)
+                                  SetInputText("")
+                                }}
+                                type="button"
+                                aria-label="Close"
+                                className="inline-flex items-center justify-center w-8 h-8 rounded-lg
+                   bg-gray-100 dark:bg-gray-700
+                   text-gray-600 dark:text-gray-300
+                   hover:bg-red-100 dark:hover:bg-red-900/30
+                   hover:text-red-600 dark:hover:text-red-400
+                   transition-colors duration-200
+                   active:scale-95"
+                              >
+                                <FaTimes className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    }
+                  </>
                 ))
               ) : (
                 <tr>

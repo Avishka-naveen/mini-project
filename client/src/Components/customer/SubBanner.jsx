@@ -20,7 +20,7 @@ function SubBanner() {
   };
 
   return (
-    <section className="py-8 sm:py-12 lg:py-16 px-4 sm:px-6">
+    <section className="py-8 sm:py-12 lg:py-26 px-4 sm:px-6">
       <div className="container mx-auto max-w-7xl">
         <div className="relative  rounded-2xl sm:rounded-3xl shadow-2xl bg-gradient-to-br from-blue-700 to-indigo-700 dark:from-slate-900 dark:to-indigo-900">
           

@@ -328,7 +328,7 @@ export const createWorker = async (req, res) => {
         if (!customer) {
             return res.json({ success: false, message: "no user found!" });
         }
-        const workerCode ="QH-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const workerCode = "QH-" + Math.random().toString(36).substring(2, 8).toUpperCase();
         const newWorker = new WorkerModel({
             customerId,
             profile,
@@ -568,6 +568,25 @@ export const cancellbooking = async (req, res) => {
     }
 };
 
+//---------------delete bokking----------------//
+
+export const deleteBooking = async (req, res) => {
+    const { reservationId } = req.body;
+    if (!reservationId) {
+        return res.json({ success: false, message: "Missing details!" });
+    }
+    try {
+        const reservation = await ReservationModel.findByIdAndDelete(reservationId);
+        if (!reservation) {
+            return res.json({ success: false, message: "No reservation found!" });
+        }
+        return res.json({ success: true, message: "Booking deleted successfully!", reservation });
+
+    } catch (error) {
+        return res.json({ success: false, message: error.message });
+
+    }
+}
 
 //-------------get customer notifications----------------//
 
@@ -628,7 +647,7 @@ export const readNotifications = async (req, res) => {
 
     try {
         if (!customerId) {
-            return res.json({success: false,message: "Not Authorized. Please log in again!"});
+            return res.json({ success: false, message: "Not Authorized. Please log in again!" });
         }
 
         const result = await NotificationModel.updateMany(
@@ -641,33 +660,33 @@ export const readNotifications = async (req, res) => {
             }
         );
 
-        return res.json({success: true,message: "All notifications marked as read!"});
+        return res.json({ success: true, message: "All notifications marked as read!" });
 
     } catch (error) {
-         return res.json({success: false,message: error.message});
+        return res.json({ success: false, message: error.message });
 
     }
 };
 //-----------------------------report worker --------------------//
 
 export const reportWorker = async (req, res) => {
-  const customerId = req.customerId;
-  const { workerId, serviceId, reason } = req.body;
-  if (!customerId || !workerId || !serviceId || !reason) {
-    return res.json({ success: false, message: "Missing details" });
+    const customerId = req.customerId;
+    const { workerId, serviceId, reason } = req.body;
+    if (!customerId || !workerId || !serviceId || !reason) {
+        return res.json({ success: false, message: "Missing details" });
 
-  }
-  try {
-    const newReport=new ReportModel({
-      workerId,
-      serviceId,
-      reportedBy:customerId,
-      reason,
-    })
-    
-    await newReport.save();
-    return res.json({ success: true, message: "Report Sent successfully",newReport });
-  } catch (error) {
-     res.json({ success: false, message: error.message });
-  }
+    }
+    try {
+        const newReport = new ReportModel({
+            workerId,
+            serviceId,
+            reportedBy: customerId,
+            reason,
+        })
+
+        await newReport.save();
+        return res.json({ success: true, message: "Report Sent successfully", newReport });
+    } catch (error) {
+        res.json({ success: false, message: error.message });
+    }
 }

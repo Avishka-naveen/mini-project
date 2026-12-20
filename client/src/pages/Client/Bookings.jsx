@@ -7,22 +7,63 @@ import axios from 'axios';
 import Rate from '../../Components/customer/Rate';
 import {
   FaTimes, FaExclamationTriangle, FaEye, FaStar, FaEdit,
-  FaCalendarAlt, FaClipboardList, FaFlag,FaCopy
+  FaCalendarAlt, FaClipboardList, FaFlag, FaCopy, FaSpinner, FaTrash
 } from 'react-icons/fa';
 import { toast } from 'react-toastify';
+
+/* ─────────────  row  loading effect───────────── */
+const SkeletonRow = () => (
+  <tr className="border-b border-gray-100 dark:border-gray-700 animate-pulse">
+    <td className="px-4 py-4 hidden sm:table-cell">
+      <div className="h-3 w-6 bg-gray-200 dark:bg-gray-700 rounded" />
+    </td>
+    <td className="px-4 py-4">
+      <div className="h-3 w-24 bg-gray-200 dark:bg-gray-700 rounded" />
+    </td>
+    <td className="px-4 py-4">
+      <div className="h-7 w-28 bg-gray-200 dark:bg-gray-700 rounded-md" />
+    </td>
+    <td className="px-4 py-4">
+      <div className="h-6 w-20 bg-gray-200 dark:bg-gray-700 rounded-md" />
+    </td>
+    <td className="px-4 py-4">
+      <div className="flex gap-2">
+        <div className="h-6 w-16 bg-gray-200 dark:bg-gray-700 rounded-md" />
+        <div className="h-6 w-16 bg-gray-200 dark:bg-gray-700 rounded-md" />
+      </div>
+    </td>
+  </tr>
+);
+
+/* ───────────── Spinner button loadin effect ───────────── */
+const LoadingButton = ({ loading, children, className, ...props }) => (
+  <button
+    {...props}
+    disabled={loading || props.disabled}
+    className={`${className} inline-flex items-center justify-center gap-2
+                disabled:opacity-60 disabled:cursor-not-allowed`}
+  >
+    {loading && <FaSpinner className="animate-spin" />}
+    {children}
+  </button>
+);
 
 function Bookings() {
   const { backendUrl } = useContext(AppContext);
   const navigate = useNavigate();
 
   const [reservations, setReservations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [cancelling, setCancelling] = useState(false);
+  const [submittingReport, setSubmittingReport] = useState(false);
+
   const [addRatingModalVisible, setAddRatingModalVisible] = useState(false);
   const [selectedReservation, setSelectedReservation] = useState(null);
   const [cancelModalVisible, setcancelModalVisible] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
   const [reportReason, setReportReason] = useState('');
 
-  // ---------- Status color ----------
+  /* ---------- Status color ---------- */
   const getStatusColor = (status) => {
     const map = {
       pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
@@ -34,21 +75,31 @@ function Bookings() {
     return map[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
   };
 
-  // ---------- Fetch ----------
-  const fetchReservations = async () => {
+  /* ---------- Fetch ---------- */
+  const fetchReservations = async (showSkeleton = false) => {
+    if (showSkeleton) setLoading(true);
     try {
-      const response = await axios.get(backendUrl + '/api/customer/myReservations', { withCredentials: true });
+      const response = await axios.get(
+        backendUrl + '/api/customer/myReservations',
+        { withCredentials: true }
+      );
       if (response.data.success) setReservations(response.data.reservations);
     } catch (error) {
       console.error('Error fetching reservations:', error);
+      toast.error('Failed to load bookings.');
+    } finally {
+      setLoading(false);
     }
   };
 
-  useEffect(() => { fetchReservations(); }, []);
+  useEffect(() => {
+    fetchReservations(true);
+  }, []);
 
-  // ---------- Cancel ----------
+  /* ---------- Cancel ---------- */
   const handleDeleteBooking = async (e) => {
     e.preventDefault();
+    setCancelling(true);
     try {
       const response = await axios.post(
         backendUrl + '/api/customer/cancellbooking',
@@ -58,26 +109,28 @@ function Bookings() {
       if (response.data.success) {
         setSelectedReservation(null);
         toast.success(response.data.message);
-        fetchReservations();
+        await fetchReservations();
         setcancelModalVisible(false);
       }
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setCancelling(false);
     }
   };
 
-  // ---------- Report ----------
+  /* ---------- Report ---------- */
   const handleReport = async (e) => {
     e.preventDefault();
     if (!reportReason.trim()) {
       toast.error('Please describe the issue before submitting.');
       return;
     }
-    console.log("workerID----",selectedReservation.workerId)
-    console.log("services id----",selectedReservation.serviceId._id)
-    console.log(reportReason)
+    setSubmittingReport(true);
     try {
-      const response = await axios.post(backendUrl + '/api/customer/reportWorker',{
+      const response = await axios.post(
+        backendUrl + '/api/customer/reportWorker',
+        {
           workerId: selectedReservation.workerId,
           serviceId: selectedReservation.serviceId._id,
           reason: reportReason,
@@ -93,9 +146,26 @@ function Bookings() {
       }
     } catch (error) {
       toast.error(error.message || 'Error submitting report.');
+    } finally {
+      setSubmittingReport(false);
     }
+
+
   };
-  //console.log(selectedReservation)
+
+  //----------------------------- delete reservation functon------------------
+  const handleDelete = async (id) => {
+    console.log(id)
+    try {
+      const response = await axios.post(backendUrl + '/api/customer/deleteBooking', { reservationId: id }, { withCredentials: true });
+      if(response.data.success){
+        toast.success(response.data.message);
+        fetchReservations();
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-[#1e1e1e] text-black dark:text-white">
@@ -124,7 +194,10 @@ function Bookings() {
 
           <div className="flex items-center gap-3">
             <span className="text-sm text-gray-500 dark:text-gray-400">
-              Total: <span className="font-semibold text-gray-800 dark:text-white">{reservations.length}</span>
+              Total:{' '}
+              <span className="font-semibold text-gray-800 dark:text-white">
+                {loading ? '—' : reservations.length}
+              </span>
             </span>
             <button
               onClick={() => navigate('/customer/workerList')}
@@ -138,35 +211,34 @@ function Bookings() {
         </div>
 
         {/* ---------- Table ---------- */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700
+                        animate-fade-in">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-gray-100 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider hidden sm:table-cell">
-                    No.
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                    Date
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                    Worker
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                    Actions
-                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider hidden sm:table-cell">No.</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Date</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Worker</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
 
               <tbody>
-                {reservations.length > 0 ? (
+                {/* SKELETON LOADING */}
+                {loading ? (
+                  <>
+                    {[...Array(4)].map((_, i) => <SkeletonRow key={i} />)}
+                  </>
+                ) : reservations.length > 0 ? (
                   reservations.map((booking, index) => (
                     <tr
                       key={booking._id || index}
-                      className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                      className="border-b border-gray-100 dark:border-gray-700
+                                 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors
+                                 animate-fade-in"
+                      style={{ animationDelay: `${index * 60}ms` }}
                     >
                       <td className="px-4 py-3 hidden sm:table-cell text-gray-800 dark:text-gray-200 font-medium">
                         {String(index + 1).padStart(2, '0')}
@@ -193,7 +265,6 @@ function Bookings() {
                         </span>
                       </td>
 
-                      {/* Actions column — one consistent place for all buttons */}
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-2">
                           {booking.status === 'pending' && (
@@ -207,7 +278,23 @@ function Bookings() {
                               Cancel
                             </button>
                           )}
-
+                          {
+                            booking.status !== 'pending' && (
+                              <button onClick={() => handleDelete(booking._id)}
+                                className="inline-flex items-center justify-center
+                                w-6 h-6 rounded-sm
+                                bg-red-50 text-red-600
+                                hover:bg-red-600 hover:text-white
+                                dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-600 dark:hover:text-white
+                                border border-red-200 dark:border-red-800/40
+                                transition-all duration-300
+                                hover:shadow-md hover:shadow-red-500/30
+                           "
+                              >
+                                <FaTrash />
+                              </button>
+                            )
+                          }
                           {booking.status === 'completed' && booking.isComment === false && (
                             <button
                               onClick={() => {
@@ -232,7 +319,6 @@ function Bookings() {
                             </button>
                           )}
 
-                          {/* Report — available for confirmed/completed bookings */}
                           {(booking.status === 'confirmed' || booking.status === 'completed') && (
                             <button
                               onClick={() => {
@@ -247,7 +333,9 @@ function Bookings() {
                             >
                               <FaFlag /> Report
                             </button>
+
                           )}
+
                         </div>
                       </td>
                     </tr>
@@ -255,7 +343,7 @@ function Bookings() {
                 ) : (
                   <tr>
                     <td colSpan="5" className="px-4 py-12 text-center text-gray-500 dark:text-gray-400">
-                      <div className="flex flex-col items-center gap-3">
+                      <div className="flex flex-col items-center gap-3 animate-fade-in">
                         <FaCalendarAlt className="text-5xl opacity-30" />
                         <p className="font-medium text-lg">No bookings found</p>
                         <p className="text-sm">You haven't made any bookings yet.</p>
@@ -276,7 +364,9 @@ function Bookings() {
           {/* Footer */}
           <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-600">
             <div className="flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-              <span>Showing {reservations.length} booking(s)</span>
+              <span>
+                {loading ? 'Loading bookings...' : `Showing ${reservations.length} booking(s)`}
+              </span>
             </div>
           </div>
         </div>
@@ -309,7 +399,8 @@ function Bookings() {
                 </div>
                 <button
                   onClick={() => setcancelModalVisible(false)}
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  disabled={cancelling}
+                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
                 >
                   <FaTimes className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                 </button>
@@ -344,16 +435,22 @@ function Bookings() {
               <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={() => setcancelModalVisible(false)}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium transition"
+                  disabled={cancelling}
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium transition disabled:opacity-50"
                 >
                   Keep Booking
                 </button>
-                <button
+
+                {/* 🔄 Loading button */}
+                <LoadingButton
+                  loading={cancelling}
                   onClick={handleDeleteBooking}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-medium transition shadow-md hover:shadow-lg"
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-700
+                             hover:from-red-700 hover:to-red-800 text-white font-medium transition
+                             shadow-md hover:shadow-lg"
                 >
-                  Yes, Cancel Booking
-                </button>
+                  {cancelling ? 'Cancelling...' : 'Yes, Cancel Booking'}
+                </LoadingButton>
               </div>
             </div>
           </div>
@@ -373,24 +470,22 @@ function Bookings() {
                   <div>
                     <h2 className="text-xl font-bold text-gray-800 dark:text-white">Report Worker</h2>
                     <h2
-                      onClick={() => {{
-                        navigator.clipboard.writeText(
-                          selectedReservation.serviceId.workerId.workerCode
-                        );
-                        toast.success("copy code");
-                       } }}
-                      
+                      onClick={() => {
+                        navigator.clipboard.writeText(selectedReservation.serviceId.workerId.workerCode);
+                        toast.success('Copy code');
+                      }}
                       className="bg-red-500 text-center flex items-center justify-center text-white text-sm rounded-2xl cursor-pointer hover:bg-red-600 px-3 py-1"
                     >
                       {selectedReservation.serviceId.workerId.workerCode}
-                      <span className="ml-2 "><FaCopy /></span>
+                      <span className="ml-2"><FaCopy /></span>
                     </h2>
                     <p className="text-xs text-gray-500 dark:text-gray-400">Let us know what went wrong</p>
                   </div>
                 </div>
                 <button
                   onClick={() => { setReportModalVisible(false); setReportReason(''); }}
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  disabled={submittingReport}
+                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
                 >
                   <FaTimes className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                 </button>
@@ -408,10 +503,11 @@ function Bookings() {
                   onChange={(e) => setReportReason(e.target.value)}
                   placeholder="Describe the issue (e.g. no-show, poor quality, unprofessional behaviour)..."
                   maxLength={500}
+                  disabled={submittingReport}
                   className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl
                              bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white
                              focus:ring-2 focus:ring-red-500 focus:border-transparent
-                             outline-none transition resize-none"
+                             outline-none transition resize-none disabled:opacity-60"
                 />
                 <p className="text-xs text-right text-gray-400 mt-1">{reportReason.length}/500</p>
               </div>
@@ -419,19 +515,23 @@ function Bookings() {
               <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={() => { setReportModalVisible(false); setReportReason(''); }}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium transition"
+                  disabled={submittingReport}
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium transition disabled:opacity-50"
                 >
                   Cancel
                 </button>
-                <button
+
+                {/* 🔄 Loading button */}
+                <LoadingButton
+                  loading={submittingReport}
                   onClick={handleReport}
                   disabled={!reportReason.trim()}
                   className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-700
                              hover:from-red-700 hover:to-red-800 text-white font-medium transition
-                             shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                             shadow-md hover:shadow-lg"
                 >
-                  Submit Report
-                </button>
+                  {submittingReport ? 'Submitting...' : 'Submit Report'}
+                </LoadingButton>
               </div>
             </div>
           </div>

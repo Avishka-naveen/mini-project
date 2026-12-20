@@ -12,7 +12,9 @@ import Notification from '../DB_Models/NotificationModel.js'
 //-------------------get all users data-----------------------//
 export const getAllUsersData = async (req, res) => {
     try {
-        const users = await CustomerModel.find();
+        const users = await CustomerModel.find({
+            role:{$ne:"admin"}
+        });
 
         if (users.length === 0) {
             return res.json({ success: false, message: "No users found!" });
@@ -347,10 +349,10 @@ export const getAllReports = async (req, res) => {
             })
             .sort({ createdAt: -1 });
 
-        return res.json({success: true,reports});
+        return res.json({ success: true, reports });
 
     } catch (error) {
-        return res.json({success: false, message: error.message});
+        return res.json({ success: false, message: error.message });
     }
 };
 //---------------------delete report -----------------------------//
@@ -416,9 +418,42 @@ export const resolveReport = async (req, res) => {
             message: `Thank you, **${report.reportedBy.customerName}**, for reporting **${report.serviceId.serviceName}** provided by worker **${report.workerId.workerCode}**. Your report has been resolved.`
         });
 
-        return res.json({success: true,message: "Report resolved successfully!",report,notification: newNotification});
+        return res.json({ success: true, message: "Report resolved successfully!", report, notification: newNotification });
 
     } catch (error) {
-        return res.json({success: false,message: error.message});
+        return res.json({ success: false, message: error.message });
     }
+
+  
 };
+
+  //----------------- send msg to workers ---------------------------//
+
+    export const sendMsgToWorker = async (req,res) => {
+        const { workerId, message } = req.body;
+        if (!workerId || !message) {
+            return res.json({ success: false, message: "missing details!" })
+        }
+        try {
+            const worker = await WorkerModel.findById(workerId);
+            if (!worker) {
+                return res.json({ success: false, message: "Worker not found!" })
+
+            }
+            const customerId = worker.customerId;
+            // const customer=await CustomerModel.findById(customerId);
+
+            const notification = await Notification.create({
+                recipient: customerId,
+                senderRole: "admin",
+                recipientRole: "customer",
+                type: "message",
+                message: message
+            })
+
+            return res.json({ success: true, message: "Message sent  successfully!", notification: notification });
+
+        } catch (error) {
+            return res.json({ success: false, message: error.message });
+        }
+    }
