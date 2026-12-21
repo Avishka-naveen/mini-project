@@ -353,7 +353,7 @@ export const acceptUserBooking = async (req, res) => {
 //---------------------------delete customer booking---------------------//
 
 
-export const deleteUserBooking = async (req, res) => {
+export const rejectUserBooking = async (req, res) => {
   const { reservationId } = req.body;
   if (!reservationId) {
     return res.json({ success: false, message: "missing details" });
@@ -401,6 +401,28 @@ export const deleteUserBooking = async (req, res) => {
   } catch (error) {
     res.json({ success: false, message: error.message });
   }
+}
+
+//----------------delete customer booking----------------------------//
+
+export const deleteUserBooking = async (req, res) => {
+  const { reservationId } = req.body;
+  if (!reservationId) {
+    return res.json({ success: false, message: "missing details" });
+  }
+  try {
+    const reservation = await ReservationModel.findByIdAndDelete(reservationId);
+    if (!reservation) {
+      return res.json({ success: false, message: "reservation not found!" });
+
+    }
+    res.json({ success: true, message: "Booking  Deleted succesfully!", reservation });
+
+  } catch (error) {
+    res.json({ success: false, message: error.message });
+
+  }
+
 }
 //---------------------------complete customer booking---------------------//
 

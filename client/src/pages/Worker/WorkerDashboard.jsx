@@ -82,17 +82,12 @@ function WorkerDashboard() {
 
               </button>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">
-                  Dashboard
-                </h1>
+                
                 <p className="text-xs flex gap-1 justify-center sm:text-sm text-gray-500 dark:text-gray-400">
                   Welcome back!<span className="capitalize text-blue-600 dark:text-purple-600 font-semibold ">{currentWorkerData?.customerId?.customerName}</span><span className="hidden sm:block"> Here's what's happening today.</span>
                 </p>
 
 
-                {/* <p className="mt-5">
-        Selected Date: {date.toDateString()}
-      </p> */}
               </div>
             </div>
             <div className="flex items-center gap-2 cursor-pointer" onClick={() => setShowCalendar(!showCalendar)}>
@@ -118,8 +113,8 @@ function WorkerDashboard() {
           </div>
 
           {/* Your Content */}
-          <div className="p-4 sm:p-6">
-            <div className="h-[85vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-4 sm:p-6">
+          <div className="py-5 sm:px-6 ">
+            <div className="h-[85vh] overflow-y-auto  bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-4 sm:p-6">
 
               <Outlet />
 
