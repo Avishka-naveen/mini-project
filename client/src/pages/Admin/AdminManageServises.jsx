@@ -2,10 +2,11 @@ import React, { useContext, useEffect, useState, useMemo } from 'react';
 import {
   FaSearch, FaEye, FaTrash, FaMapMarkerAlt,
   FaPhone, FaUserCircle, FaStar, FaComment, FaClipboardList,
-  FaChevronDown, FaChevronUp, FaFilter
+  FaChevronDown, FaChevronUp, FaFilter, FaExclamationTriangle, FaTimes
 } from 'react-icons/fa';
 import axios from 'axios';
 import { AppContext } from '../../Context/Appcontext';
+import { toast } from 'react-toastify';
 
 function AdminManageServices() {
   const [services, setServices] = useState([]);
@@ -17,6 +18,7 @@ function AdminManageServices() {
   const [collapsed, setCollapsed] = useState({});
   const { backendUrl } = useContext(AppContext);
   const [loading, setLoading] = useState(false);
+  const [deleteModelVisibale, setDeleteModelVisibale] = useState(false);
 
   //-------------fetch services----------------------
   const fetchServices = async () => {
@@ -46,6 +48,25 @@ function AdminManageServices() {
       console.log(error);
     }
   };
+
+
+  //------------------------delete service function-------------------//
+  const handleDeleteService = async () => {
+    try {
+
+      const response = await axios.post(backendUrl + '/api/admin/deleteService', { serviceId: selectedService._id });
+      if (response.data.success) {
+        setDeleteModelVisibale(false);
+        setSelectedService(false);
+        toast.success(response.data.message)
+        await fetchServices();
+
+      }
+    } catch (error) {
+      console.log(error);
+
+    }
+  }
 
   // ---------- Group key = worker name ----------
   const getWorkerName = (service) =>
@@ -148,7 +169,7 @@ function AdminManageServices() {
 
       <div className="p-3 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/30">
         <div >
-          
+
           <div className="flex items-center justify-between gap-1">
             <button
               onClick={() => {
@@ -162,7 +183,10 @@ function AdminManageServices() {
               <FaEye /> View
             </button>
             <button
-              onClick={() => setSelectedService(service)}
+              onClick={() => {
+                setSelectedService(service)
+                setDeleteModelVisibale(true)
+              }}
               className="flex items-center gap-1 border px-2.5 py-1.5 text-red-600 dark:text-red-400
                          hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-xs transition-colors"
             >
@@ -310,14 +334,14 @@ function AdminManageServices() {
                               {workerName}
                             </h2>
 
-                       
-                              <span
-                                className="text-[10px] px-1.5 py-0.5 rounded-full uppercase
+
+                            <span
+                              className="text-[10px] px-1.5 py-0.5 rounded-full uppercase
                                      bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-300"
-                              >
-                                {workerCode}
-                              </span>
-                       
+                            >
+                              {workerCode}
+                            </span>
+
                           </div>
 
                           <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -420,7 +444,7 @@ function AdminManageServices() {
 
               <div className="mt-6">
                 <h3 className="font-semibold text-gray-800 dark:text-white mb-3 flex items-center gap-2">
-                   Comments
+                  Comments
                   <span className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs px-2 py-0.5 rounded-full">
                     {comments.length}
                   </span>
@@ -449,7 +473,7 @@ function AdminManageServices() {
                   </div>
                 ) : (
                   <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-4">
-                     No comments yet
+                    No comments yet
                   </p>
                 )}
               </div>
@@ -463,6 +487,56 @@ function AdminManageServices() {
               >
                 Close
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteModelVisibale && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50 p-4 animate-fade-in">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md animate-scale-in overflow-hidden">
+            <div className="border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                    <FaExclamationTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-gray-800 dark:text-white">Delete Service</h2>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Are you sure you want to Delete?</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setDeleteModelVisibale(false)}
+                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                >
+                  <FaTimes className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6">
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800/30 rounded-lg p-3 mb-4">
+                <p className="text-sm text-yellow-800 dark:text-yellow-300 flex items-center gap-2">
+                  <FaExclamationTriangle className="w-4 h-4" />
+                  This action cannot be undone.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={() => setDeleteModelVisibale(false)}
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium transition duration-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleDeleteService}
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-medium transition duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+                >
+                  Yes, Delete Service
+                </button>
+              </div>
             </div>
           </div>
         </div>
