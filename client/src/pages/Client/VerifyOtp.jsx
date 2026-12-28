@@ -318,9 +318,7 @@ function VerifyOtp() {
                   </div>
 
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-gray-500 dark:text-gray-400">
-                      ⏱️ Code expires in 5:00
-                    </span>
+                    
                     <button
                       type="button"
                       onClick={getOTP}
