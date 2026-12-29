@@ -38,7 +38,7 @@ function App() {
         <Route path="/customer/forgotPassword" element={<ForgotPassword />}/>
         <Route path="/customer/verifyOtp" element={<VerifyOtp/>}/>
         <Route path="/aboutUs" element={<AboutUs/>} />
-        <Route path="/aboutUs" element={<AboutUs/>} />
+     
        
 
          {/* -------------------worker routes -------------------*/}
