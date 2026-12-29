@@ -1,4 +1,3 @@
-
 import React, { useContext, useEffect, useState } from 'react';
 import {
   FaBookmark,
@@ -9,7 +8,8 @@ import {
   FaPhone,
   FaMapMarkerAlt,
   FaInfoCircle,
-  FaCheckCircle
+  FaCheckCircle,
+  FaTrash
 } from 'react-icons/fa';
 import { AppContext } from '../../Context/Appcontext';
 import axios from 'axios';
@@ -29,6 +29,8 @@ function WorkerMyBookings() {
   const [visibleCompleteModel, setVisibleCompleteModel] = useState(false);
 
   const [loading, setLoading] = useState(true);
+
+
 
   const fetchBookingData = async () => {
     setLoading(true);
@@ -85,28 +87,24 @@ function WorkerMyBookings() {
     {
       key: 'today',
       label: 'Today',
-
       color: 'text-orange-600 dark:text-orange-400',
       border: 'border-orange-300 dark:border-orange-700/50'
     },
     {
       key: 'tomorrow',
       label: 'Tomorrow',
-
       color: 'text-yellow-600 dark:text-yellow-400',
       border: 'border-yellow-300 dark:border-yellow-700/50'
     },
     {
       key: 'thisWeek',
       label: 'This Week',
-
       color: 'text-blue-600 dark:text-blue-400',
       border: 'border-blue-300 dark:border-blue-700/50'
     },
     {
       key: 'later',
       label: 'Later',
-
       color: 'text-purple-600 dark:text-purple-400',
       border: 'border-purple-300 dark:border-purple-700/50'
     },
@@ -126,7 +124,6 @@ function WorkerMyBookings() {
 
   reservation.forEach((r) => {
     const category = getDateCategory(r.date);
-
     if (groupedReservations[category]) {
       groupedReservations[category].push(r);
     }
@@ -152,18 +149,22 @@ function WorkerMyBookings() {
         'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
     };
 
-    return colors[status] ||
-      'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+    return (
+      colors[status] ||
+      'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
+    );
   };
 
-  const handleViewCustomer = (customer) => {
+  const handleViewCustomer = (customer,booking) => {
     setSelectedCustomer(customer);
+    setSelectedReservation(booking);
     setDetailsVisible(true);
   };
 
   const handleCloseModal = () => {
     setDetailsVisible(false);
     setSelectedCustomer(null);
+    setSelectedReservation(null);
   };
 
   const handleAccept = async () => {
@@ -189,12 +190,12 @@ function WorkerMyBookings() {
     }
   };
 
-  const handleDelete = async () => {
+  const handleReject = async () => {
     if (!selectedReservation) return;
 
     try {
       const response = await axios.post(
-        backendUrl + '/api/worker/deleteUserBooking',
+        backendUrl + '/api/worker/rejectUserBooking',
         { reservationId: selectedReservation._id },
         { withCredentials: true }
       );
@@ -234,55 +235,70 @@ function WorkerMyBookings() {
       toast.error(error.response?.data?.message || 'Failed to complete booking');
     }
   };
+  const handleDelete=async(id)=>{
+    try {
+      const response=await axios.post(backendUrl+"/api/worker/deleteUserBooking",{ reservationId:id })
+      if(response.data.success){
+        toast.success(response.data.message);
+        await fetchBookingData();
 
+      }
+      
+    } catch (error) {
+      toast.error(error.response?.data?.message);
+      
+    }
+  }
   const renderBookingRow = (booking, index) => (
     <tr
       key={booking._id || index}
       className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-200"
     >
-      <td className="px-4 py-3 hidden sm:table-cell text-gray-800 dark:text-gray-200 font-medium">
+      <td className="px-2.5 sm:px-4 py-3 hidden sm:table-cell text-gray-800 dark:text-gray-200 font-medium">
         {index + 1}
       </td>
 
-      <td className="px-4 py-3 text-gray-700 text-xs dark:text-gray-300">
+      <td className="px-2.5 sm:px-4 py-3 text-gray-700 text-xs dark:text-gray-300 whitespace-nowrap">
         {new Date(booking.date).toLocaleDateString('en-GB')}
       </td>
 
-      <td className="px-4 py-3">
-        <div className="flex items-center gap-2">
-          <div
-            onClick={() => handleViewCustomer(booking.customerId)}
-            className="w-8 h-8 rounded-full cursor-pointer bg-blue-100 dark:bg-purple-900 flex items-center justify-center text-blue-600 dark:text-white text-xs font-bold"
+      <td className="px-2.5 sm:px-4 py-3 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => handleViewCustomer(booking.customerId,booking)}
+            className="w-8 h-8 shrink-0 rounded-full cursor-pointer bg-blue-100 dark:bg-purple-900 flex items-center justify-center text-blue-600 dark:text-white text-xs font-bold"
           >
             {booking.customerId?.customerName
               ?.split(' ')
-              ?.map(name => name[0])
+              ?.map((name) => name[0])
               .join('')
               .toUpperCase() || 'C'}
-          </div>
+          </button>
 
-          <span className="text-gray-700 hidden sm:block dark:text-gray-300 text-sm">
+          <span className="text-gray-700 hidden sm:block dark:text-gray-300 text-sm truncate">
             {booking.customerId?.customerName || 'Unknown'}
           </span>
         </div>
       </td>
 
-      <td className="px-4 py-3 hidden sm:table-cell text-gray-700 dark:text-gray-300">
+      <td className="px-2.5 sm:px-4 py-3 hidden sm:table-cell text-gray-700 dark:text-gray-300">
         {booking.serviceId?.serviceName || 'General Service'}
       </td>
 
-      <td className="px-4 py-3 hidden sm:table-cell">
+      <td className="px-2.5 sm:px-4 py-3 hidden sm:table-cell">
         <span
-          className={`px-3 py-1 inline-block rounded-full text-xs font-medium ${getStatusColor(booking.status)}`}
+          className={`px-3 py-1 inline-block rounded-full text-xs font-medium whitespace-nowrap ${getStatusColor(booking.status)}`}
         >
           {booking.status || 'Pending'}
         </span>
       </td>
 
-      <td className="px-4 py-3">
-        <div className="flex items-center justify-center gap-2">
+      <td className="px-2.5 sm:px-4 py-3">
+        <div className="flex items-center justify-center gap-1.5 sm:gap-2">
           {booking.status === 'confirmed' && (
             <button
+              type="button"
               onClick={() => {
                 setSelectedReservation(booking);
                 setVisibleCompleteModel(true);
@@ -296,6 +312,7 @@ function WorkerMyBookings() {
           {booking.status === 'pending' && (
             <>
               <button
+                type="button"
                 onClick={() => {
                   setSelectedReservation(booking);
                   setVisibleAcceptModel(true);
@@ -306,6 +323,7 @@ function WorkerMyBookings() {
               </button>
 
               <button
+                type="button"
                 onClick={() => {
                   setSelectedReservation(booking);
                   setVisibleDeleteModel(true);
@@ -314,23 +332,42 @@ function WorkerMyBookings() {
               >
                 <FaTimes />
               </button>
+
             </>
           )}
+          {
+            (booking.status === "completed" || booking.status==="rejected" ) && (
+              <button
+                onClick={() =>  handleDelete(booking._id)}
+               
+                aria-label="Delete booking"
+                className="inline-flex items-center justify-center
+             w-7 h-7 rounded-md
+             bg-red-50 text-red-600
+             hover:bg-red-600 hover:text-white
+             dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-600 dark:hover:text-white
+             border border-red-200 dark:border-red-800/40
+             transition-all duration-200
+             hover:shadow-md hover:shadow-red-500/30
+           "
+              >
+                <FaTrash className="text-xs" />
+              </button>
+            )
+          }
         </div>
       </td>
     </tr>
   );
 
   return (
-    <div className="p-1 sm:p-6 dark:text-white">
+    <div className="p-2 sm:p-6 dark:text-white w-full max-w-full min-w-0 overflow-x-hidden">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
-        <div>
-          <div className="flex items-center justify-center gap-2">
-            <p className="text-3xl">
-              <FaBookmark />
-            </p>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <FaBookmark className="text-2xl sm:text-3xl shrink-0" />
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white truncate">
               My Bookings
             </h1>
           </div>
@@ -340,7 +377,7 @@ function WorkerMyBookings() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <span className="text-sm text-gray-500 dark:text-gray-400">
             Total:{' '}
             <span className="font-semibold text-gray-800 dark:text-white">
@@ -352,45 +389,44 @@ function WorkerMyBookings() {
 
       {/* loading effect */}
       {loading ? (
-
-
         <div className="flex flex-col items-center justify-center py-20 text-gray-500 dark:text-gray-400">
           <div className="flex items-end space-x-1.5 mb-6 h-16">
-            <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-8 [animation-delay:-0.9s]"></div>
-            <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-12 [animation-delay:-0.75s]"></div>
-            <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-16 [animation-delay:-0.6s]"></div>
-            <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-10 [animation-delay:-0.45s]"></div>
-            <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-14 [animation-delay:-0.3s]"></div>
+            <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-8 [animation-delay:-0.9s]" />
+            <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-12 [animation-delay:-0.75s]" />
+            <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-16 [animation-delay:-0.6s]" />
+            <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-10 [animation-delay:-0.45s]" />
+            <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-14 [animation-delay:-0.3s]" />
           </div>
 
-          <p className="text-sm font-medium tracking-wide">Loading Reservations...</p>
+          <p className="text-sm font-medium tracking-wide">
+            Loading Reservations...
+          </p>
           <p className="text-xs mt-1 opacity-70">Fetching your latest data</p>
 
           <style>{`
-    @keyframes wave {
-      0%, 100% {
-        transform: scaleY(0.4);
-        opacity: 0.6;
-      }
-      50% {
-        transform: scaleY(1);
-        opacity: 1;
-      }
-    }
-  `}</style>
+            @keyframes wave {
+              0%, 100% {
+                transform: scaleY(0.4);
+                opacity: 0.6;
+              }
+              50% {
+                transform: scaleY(1);
+                opacity: 1;
+              }
+            }
+          `}</style>
         </div>
-
-
       ) : (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-            {CATEGORY_ORDER.filter(cat => cat.key !== 'past').map((cat) => (
+            {CATEGORY_ORDER.filter((cat) => cat.key !== 'past').map((cat) => (
               <div
                 key={cat.key}
-                className={`bg-white dark:bg-gray-800 rounded-xl border ${cat.border} p-3 shadow-sm`}
+                className={`bg-white dark:bg-gray-800 rounded-xl border ${cat.border} p-3 shadow-sm min-w-0`}
               >
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                  {cat.emoji} {cat.label}
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
+                  {cat.emoji}
+                  <span>{cat.label}</span>
                 </p>
 
                 <p className={`text-2xl font-bold ${cat.color}`}>
@@ -404,69 +440,68 @@ function WorkerMyBookings() {
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-10 text-center">
               <span className="text-4xl">📭</span>
 
-              <p className="font-medium mt-2">
-                No bookings found
-              </p>
+              <p className="font-medium mt-2">No bookings found</p>
 
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                 You don't have any bookings yet.
               </p>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-6 min-w-0">
               {CATEGORY_ORDER.map((cat) => {
                 const items = groupedReservations[cat.key];
-
                 if (!items || items.length === 0) return null;
 
                 return (
                   <div
                     key={cat.key}
-                    className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700"
+                    className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 min-w-0"
                   >
                     <div
                       className={`px-4 py-3 flex items-center justify-between border-l-4 ${cat.border} border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/40`}
                     >
-                      <div className="flex items-center gap-2">
-                        <span className="text-lg text-green-600">
-                          {cat.emoji}
-                        </span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        {cat.emoji && (
+                          <span className="text-lg text-green-600 shrink-0">
+                            {cat.emoji}
+                          </span>
+                        )}
 
-                        <h2 className={`font-semibold ${cat.color}`}>
+                        <h2 className={`font-semibold ${cat.color} truncate`}>
                           {cat.label}
                         </h2>
 
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 shrink-0">
                           {items.length}
                         </span>
                       </div>
                     </div>
 
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
+                    <div className="overflow-x-auto min-w-0">
+                      <table className="w-full text-sm min-w-[300px]">
                         <thead>
                           <tr className="bg-gray-50 dark:bg-gray-700/30 border-b border-gray-200 dark:border-gray-600">
-                            <th className="px-4 py-2 hidden sm:table-cell text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                            <th className="px-2.5 sm:px-4 py-2 hidden sm:table-cell text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                               No.
                             </th>
 
-                            <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                            <th className="px-2.5 sm:px-4 py-2 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                               Date
                             </th>
 
-                            <th className="px-4 py-2 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                            <th className="px-2.5 sm:px-4 py-2 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                               Customer
                             </th>
 
-                            <th className="px-4 py-2 hidden sm:table-cell text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                            <th className="px-2.5 sm:px-4 py-2 hidden sm:table-cell text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                               Service
                             </th>
 
-                            <th className="px-4 py-2 hidden sm:table-cell text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                            <th className="px-2.5 sm:px-4 py-2 hidden sm:table-cell text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                               Status
                             </th>
 
-                            <th className="px-4 py-2 text-center text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                            <th className="px-2.5 sm:px-4 py-2 text-center text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                               Action
                             </th>
                           </tr>
@@ -486,26 +521,25 @@ function WorkerMyBookings() {
           )}
 
           {detailsVisible && selectedCustomer && (
-            <>
-              <div
-                className="fixed inset-0 flex items-center justify-center bg-black/50 z-50"
-                onClick={handleCloseModal}
-              ></div>
 
-              <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[90%] max-w-md max-h-[90vh] overflow-y-auto animate-scale-in">
+            
+            <div
+              className="fixed inset-0 flex items-center justify-center bg-black/50 z-50 p-4 overflow-y-auto"
+              onClick={handleCloseModal}
+            >
+              <div
+                className="w-full max-w-md max-h-[90vh] overflow-y-auto animate-scale-in"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700">
                   <div className="relative bg-gradient-to-r from-blue-600 to-purple-600 dark:from-purple-700 dark:to-blue-800 px-6 pt-8 pb-12">
-                    <div className="flex justify-center">
-                      <div className="flex items-center gap-3">
-                        <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 z-50">
-                          <div className="w-24 h-24 rounded-full dark:bg-gray-700 flex items-center justify-center font-bold text-3xl border-4 border-white dark:border-gray-800 text-blue-800 bg-blue-100 dark:text-white">
-                            {selectedCustomer?.customerName
-                              ?.split(' ')
-                              ?.map(name => name[0])
-                              .join('')
-                              .toUpperCase() || 'C'}
-                          </div>
-                        </div>
+                    <div className="absolute -bottom-10 left-1/2 -translate-x-1/2">
+                      <div className="w-24 h-24 rounded-full dark:bg-gray-700 flex items-center justify-center font-bold text-3xl border-4 border-white dark:border-gray-800 text-blue-800 bg-blue-100 dark:text-white">
+                        {selectedCustomer?.customerName
+                          ?.split(' ')
+                          ?.map((name) => name[0])
+                          .join('')
+                          .toUpperCase() || 'C'}
                       </div>
                     </div>
                   </div>
@@ -522,72 +556,63 @@ function WorkerMyBookings() {
                     </div>
 
                     <div className="grid grid-cols-1 gap-3">
-                      <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50">
-                        <FaUserCircle className="text-blue-500 dark:text-blue-400 text-lg flex-shrink-0" />
-
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50 min-w-0">
+                        <FaUserCircle className="text-blue-500 dark:text-blue-400 text-lg shrink-0" />
                         <div className="flex-1 min-w-0">
                           <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                             Full Name
                           </p>
-
                           <p className="text-sm text-gray-800 dark:text-white font-medium truncate">
                             {selectedCustomer?.customerName || 'N/A'}
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50">
-                        <FaEnvelope className="text-blue-500 dark:text-blue-400 text-lg flex-shrink-0" />
-
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50 min-w-0">
+                        <FaEnvelope className="text-blue-500 dark:text-blue-400 text-lg shrink-0" />
                         <div className="flex-1 min-w-0">
                           <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                             Email
                           </p>
-
                           <p className="text-sm text-gray-800 dark:text-white break-all">
                             {selectedCustomer?.customerEmail || 'N/A'}
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50">
-                        <FaPhone className="text-green-500 dark:text-green-400 text-lg flex-shrink-0" />
-
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50 min-w-0">
+                        <FaPhone className="text-green-500 dark:text-green-400 text-lg shrink-0" />
                         <div className="flex-1 min-w-0">
                           <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                             Phone
                           </p>
-
                           <p className="text-sm text-gray-800 dark:text-white">
                             {selectedCustomer?.customerPhone || 'N/A'}
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50">
-                        <FaMapMarkerAlt className="text-red-500 dark:text-red-400 text-lg flex-shrink-0" />
-
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50 min-w-0">
+                        <FaMapMarkerAlt className="text-red-500 dark:text-red-400 text-lg shrink-0" />
                         <div className="flex-1 min-w-0">
                           <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                             Address
                           </p>
-
                           <p className="text-sm text-gray-800 dark:text-white truncate">
-                            {selectedCustomer?.customerAddress || 'N/A'}
+                            {selectedReservation?.customerAddress || 'N/A'}
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50">
-                        <FaInfoCircle className="text-purple-500 dark:text-purple-400 text-lg flex-shrink-0 mt-0.5" />
-
+                      <div className="flex items-start gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/50 min-w-0">
+                        <FaInfoCircle className="text-purple-500 dark:text-purple-400 text-lg shrink-0 mt-0.5" />
                         <div className="flex-1 min-w-0">
                           <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                             Description
                           </p>
-
                           <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-3">
-                            {selectedCustomer?.description || 'No description available'}
+                            {selectedReservation?.description ||
+                              'No description available'}
                           </p>
                         </div>
                       </div>
@@ -597,11 +622,14 @@ function WorkerMyBookings() {
                       <p className="text-xs text-center text-gray-400 dark:text-gray-500">
                         Customer since:{' '}
                         {selectedCustomer?.createdAt
-                          ? new Date(selectedCustomer.createdAt).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                          })
+                          ? new Date(selectedCustomer.createdAt).toLocaleDateString(
+                            'en-US',
+                            {
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric'
+                            }
+                          )
                           : 'N/A'}
                       </p>
                     </div>
@@ -609,20 +637,21 @@ function WorkerMyBookings() {
 
                   <div className="px-6 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/30">
                     <button
+                      type="button"
                       onClick={handleCloseModal}
-                      className="w-full py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium rounded-lg transition duration-200 shadow-md hover:shadow-lg"
+                      className="w-full py-2.5 cursor-pointer bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium rounded-lg transition duration-200 shadow-md hover:shadow-lg"
                     >
                       Close
                     </button>
                   </div>
                 </div>
               </div>
-            </>
+            </div>
           )}
 
           {visibleAcceptModel && (
-            <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-11/12 sm:w-96">
+            <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50 p-4">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-sm">
                 <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">
                   Accept Booking
                 </h2>
@@ -633,6 +662,7 @@ function WorkerMyBookings() {
 
                 <div className="flex justify-end gap-3">
                   <button
+                    type="button"
                     onClick={() => setVisibleAcceptModel(false)}
                     className="px-4 py-2 cursor-pointer text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
                   >
@@ -640,6 +670,7 @@ function WorkerMyBookings() {
                   </button>
 
                   <button
+                    type="button"
                     onClick={handleAccept}
                     className="px-4 py-2 cursor-pointer bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
                   >
@@ -651,8 +682,8 @@ function WorkerMyBookings() {
           )}
 
           {visibleDeleteModel && (
-            <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-11/12 sm:w-96">
+            <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50 p-4">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-sm">
                 <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">
                   Reject Booking
                 </h2>
@@ -663,6 +694,7 @@ function WorkerMyBookings() {
 
                 <div className="flex justify-end gap-3">
                   <button
+                    type="button"
                     onClick={() => setVisibleDeleteModel(false)}
                     className="px-4 py-2 cursor-pointer text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
                   >
@@ -670,7 +702,8 @@ function WorkerMyBookings() {
                   </button>
 
                   <button
-                    onClick={handleDelete}
+                    type="button"
+                    onClick={handleReject}
                     className="px-4 py-2 cursor-pointer bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
                   >
                     Reject
@@ -681,8 +714,8 @@ function WorkerMyBookings() {
           )}
 
           {visibleCompleteModel && (
-            <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-11/12 sm:w-96">
+            <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50 p-4">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-sm">
                 <h2 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">
                   Complete Booking
                 </h2>
@@ -693,6 +726,7 @@ function WorkerMyBookings() {
 
                 <div className="flex justify-end gap-3">
                   <button
+                    type="button"
                     onClick={() => setVisibleCompleteModel(false)}
                     className="px-4 py-2 cursor-pointer text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
                   >
@@ -700,6 +734,7 @@ function WorkerMyBookings() {
                   </button>
 
                   <button
+                    type="button"
                     onClick={handleComplete}
                     className="px-4 py-2 cursor-pointer bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
                   >

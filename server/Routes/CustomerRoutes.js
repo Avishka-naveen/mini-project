@@ -1,5 +1,5 @@
 import express from 'express'
-import {deleteBooking,reportWorker ,readNotifications,deleteNotifications,getCustomerNotifications,deleteComment,cancellbooking,updateProfile,getCurrentCustomerReservations,editComment, getCurrentCustomerData, addNewPassword ,login, logout, register, sendForgotPwOtp, verifyForgotPWOtp, becomeWorker, verifybecomeWorkerOTP, createWorker, addComment, addReservation } from '../Contollers/customerController.js';
+import {contactSupport,deleteBooking,reportWorker ,readNotifications,deleteNotifications,getCustomerNotifications,deleteComment,cancellbooking,updateProfile,getCurrentCustomerReservations,editComment, getCurrentCustomerData, addNewPassword ,login, logout, register, sendForgotPwOtp, verifyForgotPWOtp, becomeWorker, verifybecomeWorkerOTP, createWorker, addComment, addReservation } from '../Contollers/customerController.js';
 import userAuth from '../middleWare/userAuth.js';
 
 const customerRoute= express.Router();
@@ -26,4 +26,7 @@ customerRoute.post('/getCustomerNotifications',userAuth, getCustomerNotification
 customerRoute.post('/deleteNotifications',deleteNotifications);
 customerRoute.post('/readNotifications',userAuth,readNotifications);
 customerRoute.post('/reportWorker',userAuth,reportWorker);
+customerRoute.post('/contactSupport',contactSupport);
+
+
 export default customerRoute;

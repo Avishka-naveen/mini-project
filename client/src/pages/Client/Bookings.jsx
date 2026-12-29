@@ -176,7 +176,7 @@ function Bookings() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2">
-              <FaClipboardList className="text-2xl text-blue-600 dark:text-purple-500" />
+              <FaClipboardList className="text-2xl" />
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">
                 My Bookings
               </h1>
@@ -251,11 +251,11 @@ function Bookings() {
                       <td className="px-4 py-3">
                         <button
                           onClick={() => navigate(`/customer/workerDetails/${booking.serviceId?._id}`)}
-                          className="flex items-center gap-1.5 bg-blue-600 dark:bg-purple-600
+                          className="flex items-center gap-1 bg-blue-600 dark:bg-purple-600
                                      hover:bg-blue-700 dark:hover:bg-purple-700
                                      text-white px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
                         >
-                          <FaEye /> View Profile
+                          <FaEye /> View <span className='hidden lg:flex'>Profile</span>
                         </button>
                       </td>
 
@@ -305,7 +305,7 @@ function Bookings() {
                                          dark:bg-slate-700 dark:hover:bg-slate-600
                                          text-slate-700 dark:text-slate-100 px-2.5 py-1 rounded-md text-xs font-medium transition-colors"
                             >
-                              <FaStar className="text-yellow-500" /> Add Rate
+                              <FaStar className="text-yellow-500" /> <span className='hidden lg:flex'>Add</span> Rate
                             </button>
                           )}
 
@@ -315,7 +315,7 @@ function Bookings() {
                               className="flex items-center gap-1 bg-gray-400 hover:bg-gray-500 text-white
                                          px-2.5 py-1 rounded-md text-xs font-medium transition-colors"
                             >
-                              <FaEdit /> Edit Rating
+                              <FaEdit /> Edit <span className='hidden lg:flex'>Rating</span>
                             </button>
                           )}
 

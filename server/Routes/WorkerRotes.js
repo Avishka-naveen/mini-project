@@ -1,6 +1,6 @@
 import express from 'express'
 import userAuth from '../middleWare/userAuth.js';
-import {replyToComment,getWorkerComments,completeUserBooking,deleteUserBooking,acceptUserBooking,updateWorkerProfile,editService, addServices, getAllComment, getCurrentWorkerData, getServiceData,getMyReservations,getMyServices,deleteService } from '../Contollers/workerController.js';
+import {deleteUserBooking,replyToComment,getWorkerComments,completeUserBooking,rejectUserBooking,acceptUserBooking,updateWorkerProfile,editService, addServices, getAllComment, getCurrentWorkerData, getServiceData,getMyReservations,getMyServices,deleteService } from '../Contollers/workerController.js';
 import { getAllServices } from '../Contollers/workerController.js';
 
 
@@ -15,9 +15,10 @@ WorkerRoute.get('/getMyReservations',userAuth,getMyReservations);
 WorkerRoute.get('/getMyServices',userAuth,getMyServices);
 WorkerRoute.post('/deleteService',deleteService);
 WorkerRoute.post('/updateService',editService);
+WorkerRoute.post('/deleteUserBooking',deleteUserBooking)
 WorkerRoute.post('/updateWorkerProfile',userAuth,updateWorkerProfile);
 WorkerRoute.post('/acceptUserBooking',acceptUserBooking);
-WorkerRoute.post('/deleteUserBooking',deleteUserBooking);
+WorkerRoute.post('/rejectUserBooking',rejectUserBooking);
 WorkerRoute.post('/completeUserBooking',completeUserBooking);
 WorkerRoute.post('/getWorkerComments',userAuth,getWorkerComments);
 WorkerRoute.post('/replyToComment',replyToComment);

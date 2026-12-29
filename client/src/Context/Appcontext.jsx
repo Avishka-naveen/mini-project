@@ -15,8 +15,8 @@ export const AppContextProvider = (props) => {
   const [currentCustomerId, setcurrentCustomerId] = useState('');
   const [allServicesData, setAllServicesData] = useState([]);
   const [customerNotifications, setCustomerNotifications] = useState([]);
-    const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+ const [workerDataLoading, setWorkerDataLoading] = useState(true);
 
   // Fetch Customer Data
   const fetchCustomerData = async () => {
@@ -51,20 +51,26 @@ export const AppContextProvider = (props) => {
 
   //  Fetch Worker Data 
   const fetchWorkerData = async () => {
-    try {
-      const response = await axios.get(backendUrl + '/api/worker/getCurrentWorkerData');
+  setWorkerDataLoading(true);
 
+  try {
+    const response = await axios.get(
+      backendUrl + '/api/worker/getCurrentWorkerData'
+    );
 
-      if (response.data.success) {
-        setcurrentWorkerData(response.data.worker);
-      } else {
-        setcurrentWorkerData('');
-      }
-    } catch (error) {
-      console.error("Worker fetch failed:", error);
+    if (response.data.success) {
+      setcurrentWorkerData(response.data.worker);
+    } else {
       setcurrentWorkerData('');
     }
-  };
+
+  } catch (error) {
+    console.error("Worker fetch failed:", error);
+    setcurrentWorkerData('');
+  } finally {
+    setWorkerDataLoading(false);
+  }
+};
 
   // Fetch allServices data
 const fetchAllServises = async (customerId = currentCustomerId) => {
@@ -128,6 +134,7 @@ const fetchCustomerNotifications = async () => {
     setCustomerNotifications,
     fetchCustomerNotifications,
     loading, setLoading,
+    workerDataLoading,
    
   };
 

@@ -5,7 +5,7 @@ const transporter=nodemailer.createTransport({
     port:465,
     auth:{
         user:'quickhiresupport@gmail.com',
-        pass:'slfsosckqbivdsyr',
+        pass:'otmelkdeiswnueor',
     }
 
 

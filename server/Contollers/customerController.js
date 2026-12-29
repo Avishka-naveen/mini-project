@@ -690,3 +690,34 @@ export const reportWorker = async (req, res) => {
         res.json({ success: false, message: error.message });
     }
 }
+
+//----------------contact support function------------------//
+
+export const contactSupport = async (req, res) => {
+    const { email, message } = req.body;
+
+    if (!email || !message) {
+        return res.status(400).json({success: false, message: "Missing details"});
+    }
+
+    try {
+        await transporter.sendMail({
+            from: "quickhiresupport@gmail.com",
+            replyTo: email,
+            to: "quickhiresupport@gmail.com",
+            subject: "Contact Support - QuickHire",
+            text: message
+        });
+
+       return res.json({
+    success: true,
+    message: "Thank you for contacting QuickHire! We have received your message and our support team will get back to you as soon as possible."
+});
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
