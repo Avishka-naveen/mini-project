@@ -15,10 +15,12 @@ import {
   FaHeadset,
   FaChevronDown
 } from "react-icons/fa";
+import ContactSupport from "../Components/customer/contactSupport";
 
 function UserGuide() {
 
   const [openFAQ, setOpenFAQ] = useState(null);
+  const [supportModelVisible, setSupportModelVisible] = useState(false)
 
   const sections = [
     {
@@ -379,9 +381,8 @@ function UserGuide() {
                 <span className="min-w-0">{faq.question}</span>
 
                 <FaChevronDown
-                  className={`flex-shrink-0 transition-transform duration-300 ${
-                    openFAQ === index ? "rotate-180" : ""
-                  }`}
+                  className={`flex-shrink-0 transition-transform duration-300 ${openFAQ === index ? "rotate-180" : ""
+                    }`}
                 />
 
               </button>
@@ -418,8 +419,8 @@ function UserGuide() {
           </p>
 
           <a
-            href="mailto:quickhiresupport@gmail.com"
-            className="inline-flex items-center gap-2 bg-white text-blue-600 px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg font-semibold hover:bg-gray-100 transition text-sm sm:text-base"
+            onClick={()=>setSupportModelVisible(!supportModelVisible)}
+            className="inline-flex items-center gap-2 cursor-pointer bg-white text-blue-600 px-5 sm:px-6 py-2.5 sm:py-3 rounded-lg font-semibold hover:bg-gray-100 transition text-sm sm:text-base"
           >
             <FaComments />
             Contact Support
@@ -428,7 +429,11 @@ function UserGuide() {
         </div>
 
       </section>
-
+      {supportModelVisible && (
+    
+          <ContactSupport  setSupportModelVisible={setSupportModelVisible} />
+     
+      )}
     </div>
   );
 }
