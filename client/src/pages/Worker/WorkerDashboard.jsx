@@ -113,7 +113,14 @@ function WorkerDashboard() {
           </div>
 
           {/* Your Content */}
-         
+          <div className="py-5 sm:px-6 ">
+            <div className="h-[85vh] overflow-y-auto  bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-4 sm:p-6">
+
+              <Outlet />
+
+
+            </div>
+          </div>
 
           {/* account block model */}
 

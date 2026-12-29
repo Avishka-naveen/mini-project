@@ -8,8 +8,8 @@ const workerSchema = new mongoose.Schema(
         address: { type: String, required: true, trim: true, },
         description: { type: String, default: "", trim: true, },
         nic: { type: String, default: "", trim: true, },
-        isActive: {type: Boolean,default: true,},
-        workerCode: {type: String,unique: true, required: true}
+        // isActive: {type: Boolean,default: true,},
+        // workerCode: {type: String,unique: true, required: true}
     },
     { timestamps: true }
 );
