@@ -155,7 +155,19 @@ function WorkerList() {
 
         ) : (
 
-         
+          
+          <div className="px-4 sm:px-6 md:px-10 lg:px-20 pb-16">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+              {filteredWorkers.length > 0 ? (
+
+                filteredWorkers.map((service) => (
+
+                  <div
+                    key={service._id}
+                    className="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 hover:dark:bg-gray-700 duration-300 rounded-xl shadow-lg p-6"
+                  >
+                    <div className="flex flex-col sm:flex-row items-center gap-6">
 
                       <img
                         src={service.workerId?.profile}
