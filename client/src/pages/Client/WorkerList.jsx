@@ -120,7 +120,15 @@ function WorkerList() {
 
           <div className="flex flex-col items-center justify-center py-20 text-gray-500 dark:text-gray-400">
             <div className="flex items-end space-x-1.5 mb-6 h-16">
-             
+              <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-8 [animation-delay:-0.9s]"></div>
+
+              <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-12 [animation-delay:-0.75s]"></div>
+
+              <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-16 [animation-delay:-0.6s]"></div>
+
+              <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-10 [animation-delay:-0.45s]"></div>
+
+              <div className="w-2.5 bg-gradient-to-t from-blue-600 to-blue-400 rounded-full animate-[wave_1.2s_ease-in-out_infinite] h-14 [animation-delay:-0.3s]"></div>
             </div>
 
             <p className="text-sm font-medium tracking-wide">
