@@ -155,6 +155,7 @@ function WorkerList() {
 
         ) : (
 
+          
           <div className="px-4 sm:px-6 md:px-10 lg:px-20 pb-16">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
 
