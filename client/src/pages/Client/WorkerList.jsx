@@ -8,7 +8,9 @@ import { FaLocationArrow, FaStar } from "react-icons/fa";
 import { AppContext } from "../../Context/Appcontext";
 
 function WorkerList() {
-  
+  const [title, setTitle] = useState("");
+  const [location, setLocation] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
 
   const { allServicesData = [], loading } = useContext(AppContext);
 
